@@ -118,6 +118,7 @@ end
 function LuaCallChunk(chunkname, ...)
     if _G["lua_chunks"][chunkname] ~= nil then
         _G["lua_chunks"][chunkname](...)
+    end
 end
 
 function LuaChunkComposite(chunk1, chunk2)
@@ -160,4 +161,6 @@ function love.keypressed(key, index, isrepeat)
     if isrepeat then
         LuaCallChunk("OnKeyRepeat", key)
     end
+
+    LuaCallChunk("OnKeyPress", key)
 end

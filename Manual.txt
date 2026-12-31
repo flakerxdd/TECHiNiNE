@@ -1,0 +1,159 @@
+Techinine 4 aka TechiAnniversary Edition Manual (Documentation)
+
+
+-- INI --
+
+	IniOpen(path, fileid)
+		Args: path   - Path to the INI file (string).
+		      fileid - Internal ID for this INI file (string).
+		Returns: Nothing.
+		Purpose: Opens and parses an INI file, storing the result in
+		         _G["ini_unpacked"][fileid].
+
+		Example:
+		----------------------------------------
+		IniOpen("data/config.ini", "config")
+		----------------------------------------
+
+
+	IniIsRealKey(file, tablef, key)
+		Args: file   - INI file ID (string).
+		      tablef - Section name (string).
+		      key    - Key name (string).
+		Returns: true if the key exists, false otherwise.
+		Purpose: Checks whether a key exists in a specific section of an opened INI file.
+
+		Example:
+		----------------------------------------
+		if IniIsRealKey("config", "Window", "width") then
+			print("Width is set")
+		end
+		----------------------------------------
+
+
+	IniReadKey(file, tablef, key)
+		Args: file   - INI file ID (string).
+		      tablef - Section name (string).
+		      key    - Key name (string).
+		Returns: The value of the key. Returns nil + error message if the file
+		         is not opened or the section does not exist.
+		Purpose: Reads a value from an opened INI file.
+
+		Example:
+		----------------------------------------
+		local w = IniReadKey("config", "Window", "width")
+		----------------------------------------
+
+
+	IniWriteKey(file, tablef, key, new)
+		Args: file   - INI file ID (string).
+		      tablef - Section name (string).
+		      key    - Key name (string).
+		      new    - New value (any).
+		Returns: Nothing.
+		Purpose: Writes/updates a key in an opened INI file. Creates the section
+		         if it does not exist. Prints a message if the file is not opened.
+
+		Example:
+		----------------------------------------
+		IniWriteKey("config", "Window", "width", 1280)
+		----------------------------------------
+
+
+	IniGenIni(file, content)
+		Args: file    - INI file ID (string).
+		      content - Table with sections and keys (table).
+		Returns: true on success, false if content is not a table.
+		Purpose: Generates an INI table in memory without reading from disk.
+
+		Example:
+		----------------------------------------
+		IniGenIni("settings", {
+			Video = { width = 1280, height = 720 },
+			Audio = { volume = 0.8 }
+		})
+		----------------------------------------
+
+
+	IniSave(file, fileid)
+		Args: file   - Path to save the INI file (string).
+		      fileid - INI file ID to save (string).
+		Returns: Nothing.
+		Purpose: Saves an in-memory INI table back to disk.
+
+		Example:
+		----------------------------------------
+		IniSave("data/config.ini", "config")
+		----------------------------------------
+
+
+-- LUA --
+
+	LuaDCompile(chunk, chunkname)
+		Args: chunk     - Lua code as a string.
+		      chunkname - Name for error messages (string).
+		Returns: The result of executing the compiled code.
+		Purpose: Dynamic compilation and immediate execution of a Lua string.
+		         NOT a decompiler. It compiles and runs the code.
+
+		Example:
+		----------------------------------------
+		local result = LuaDCompile("return 1 + 1", "myChunk")
+		print(result) -- 2
+		----------------------------------------
+
+
+	LuaGenChunk(chunkbody, chunkname, chunkargs)
+		Args: chunkbody - Function body (string).
+		      chunkname - Key in _G["lua_chunks"] (string).
+		      chunkargs - Argument list, e.g. "a, b" (string). Can be "".
+		Returns: Result of LuaDCompile (currently nil; see note below).
+		Purpose: Generates a callback function from a string and registers it
+		         in _G["lua_chunks"][chunkname].
+
+		Example:
+		----------------------------------------
+		LuaGenChunk("print('hello from chunk')", "onIdk", "")
+		LuaCallChunk("onIdk")
+		----------------------------------------
+
+
+	LuaCallChunk(chunkname)
+		Args: chunkname - Chunk name (string).
+		Returns: Nothing.
+		Purpose: Calls a previously generated chunk by name.
+		         Does nothing if the chunk does not exist.
+
+		Example:
+		----------------------------------------
+		function love.load()
+			LuaCallChunk("onIdk")
+		end
+		----------------------------------------
+
+
+	LuaChunkComposite(chunk1, chunk2)
+		Args: chunk1 - Name of the first chunk (string).
+		      chunk2 - Name of the second chunk (string).
+		Returns: Composite function, or nil + error message if either chunk is missing.
+		Purpose: Combines two chunks into one. Stores result under chunk1's name
+		         and calls chunk1, then chunk2.
+
+		Example:
+		----------------------------------------
+		LuaChunkComposite("onIdk", "onOther")
+		LuaCallChunk("onIdk") -- calls both
+		----------------------------------------
+
+
+	LuaIsChunkReal(chunkname)
+		Args: chunkname - Chunk name (string).
+		Returns: true if the chunk exists, false otherwise.
+		Purpose: Checks whether a chunk is registered.
+
+		Example:
+		----------------------------------------
+		if LuaIsChunkReal("onIdk") then
+			LuaCallChunk("onIdk")
+		end
+		----------------------------------------
